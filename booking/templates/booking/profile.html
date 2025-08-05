@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-3">My Profile</h2>
+<div class="card p-4 shadow-sm">
+    <p><strong>Username:</strong> {{ user.username }}</p>
+    <p><strong>Email:</strong> {{ user.email }}</p>
+    <p><strong>Name:</strong> {{ user.first_name }} {{ user.last_name }}</p>
+    <a href="{% url 'edit_profile' %}" class="btn btn-warning">Edit Profile</a>
+    <a href="{% url 'password_change' %}" class="btn btn-secondary ms-2">Change Password</a>
+</div>
+
+<hr class="my-4">
+<h4>Past Bookings</h4>
+<div class="list-group">
+    {% for booking in bookings %}
+        <div class="list-group-item">
+            Room <strong>{{ booking.room.number }}</strong> 
+            ({{ booking.room.room_type|title }}) from 
+            {{ booking.check_in }} to {{ booking.check_out }}
+        </div>
+    {% empty %}
+        <p>No bookings yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

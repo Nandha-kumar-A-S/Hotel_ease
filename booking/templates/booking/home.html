@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+
+<!-- 🌇 Hero Banner -->
+<div class="position-relative text-white hero-banner" style="background: url('{% static 'images/sample1.jpg' %}') center/cover no-repeat; height: 500px;">
+  <div class="position-absolute top-0 start-0 w-100 h-100 bg-dark bg-opacity-50"></div>
+  <div class="container h-100 d-flex flex-column justify-content-center align-items-center position-relative text-center">
+    <h1 class="display-3 fw-bold mb-3 animate__animated animate__fadeInDown">Luxury & Comfort Await</h1>
+    <p class="lead text-white animate__animated animate__fadeInUp">Book the perfect room for your stay at <strong>HotelEase</strong>.</p>
+    <a href="{% url 'room_list' %}" class="btn btn-lg btn-light mt-3 shadow px-4 py-2 animate__animated animate__fadeInUp">✨ Browse Rooms</a>
+  </div>
+</div>
+
+<!-- 🔍 Filter Form -->
+<div class="container mt-5 animate__animated animate__fadeInUp">
+  <div class="card shadow-lg border-0 p-4 glass-bg">
+    <form method="get" class="row g-3">
+      <div class="col-md-3">
+        <label class="form-label fw-semibold">Room Type</label>
+        <select name="room_type" class="form-select">
+          <option value="">All</option>
+          <option value="single" {% if request.GET.room_type == 'single' %}selected{% endif %}>Single</option>
+          <option value="double" {% if request.GET.room_type == 'double' %}selected{% endif %}>Double</option>
+          <option value="suite" {% if request.GET.room_type == 'suite' %}selected{% endif %}>Suite</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label fw-semibold">Min Price</label>
+        <input type="number" name="price_min" class="form-control" value="{{ request.GET.price_min }}">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label fw-semibold">Max Price</label>
+        <input type="number" name="price_max" class="form-control" value="{{ request.GET.price_max }}">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label fw-semibold">Check-in</label>
+        {{ form.check_in }}
+      </div>
+      <div class="col-md-2">
+        <label class="form-label fw-semibold">Check-out</label>
+        {{ form.check_out }}
+      </div>
+      <div class="col-md-1 d-flex align-items-end">
+        <button class="btn btn-dark w-100">🔍</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 🖼️ Hotel Gallery -->
+<section class="container mt-5">
+  <h2 class="text-center mb-4 animate__animated animate__fadeInDown">🏨 Our Property Highlights</h2>
+  <div class="row g-4">
+    <div class="col-md-4">
+      <img src="{% static 'images/single bed.jpg' %}" class="img-fluid rounded shadow gallery-img h-100" alt="Lobby">
+    </div>
+    <div class="col-md-4">
+      <img src="{% static 'images/2 bed.jpg' %}" class="img-fluid rounded shadow gallery-img h-100" alt="Restaurant">
+    </div>
+    <div class="col-md-4">
+      <img src="{% static 'images/dining.jpg' %}" class="img-fluid rounded shadow gallery-img h-100" alt="Pool">
+    </div>
+  </div>
+</section>
+
+<!-- 🛏️ Available Rooms -->
+<div class="container mt-5" id="rooms">
+  <h2 class="text-center mb-4">Available Rooms</h2>
+  <div class="row">
+    {% for room in rooms %}
+      <div class="col-md-4 mb-4">
+        <div class="card border-0 shadow-lg h-100 rounded-4 animate__animated animate__zoomIn">
+          {% if room.image %}
+            <img src="{{ room.image.url }}" class="card-img-top rounded-top-4" style="height: 230px; object-fit: cover;">
+          {% else %}
+            <img src="{% static 'images/palace.jpg' %}" class="card-img-top rounded-top-4" style="height: 230px; object-fit: cover;">
+          {% endif %}
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title">{{ room.room_type|title }} Room <span class="badge bg-primary float-end">₹{{ room.price }}</span></h5>
+            <p class="text-muted small">⭐⭐⭐⭐☆</p>
+            <p class="card-text flex-grow-1">{{ room.description|truncatewords:20 }}</p>
+            <a href="{% url 'book_room' room.id %}" class="btn btn-outline-success w-100 mt-auto">Book Now</a>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="alert alert-warning text-center">No rooms available for your selected filters.</div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% comment %} <a href="{% url 'add_room' %}" class="btn btn-success">Add New Room</a> {% endcomment %}
+
+
+<!-- 💡 Why Choose Us -->
+<section class="bg-light py-5 mt-5">
+  <div class="container">
+    <h2 class="text-center mb-4">Why Choose <span class="text-primary">HotelEase</span>?</h2>
+    <div class="row text-center justify-content-center">
+      <div class="col-6 col-md-3 mb-4" data-bs-toggle="tooltip" title="Luxury comfort and style.">
+        <img src="{% static 'images/luxury room.png' %}" height="60">
+        <p class="mt-2 fw-semibold">Luxury Rooms</p>
+      </div>
+      <div class="col-6 col-md-3 mb-4" data-bs-toggle="tooltip" title="Free blazing fast internet.">
+        <img src="{% static 'images/free wifi.png' %}" height="60">
+        <p class="mt-2 fw-semibold">Free High-Speed Wi-Fi</p>
+      </div>
+      <div class="col-6 col-md-3 mb-4" data-bs-toggle="tooltip" title="Anytime service at your fingertips.">
+        <img src="{% static 'images/24 hour.png' %}" height="60">
+        <p class="mt-2 fw-semibold">24/7 Room Service</p>
+      </div>
+      <div class="col-6 col-md-3 mb-4" data-bs-toggle="tooltip" title="In the heart of major cities.">
+        <img src="{% static 'images/location.png' %}" height="60">
+        <p class="mt-2 fw-semibold">Prime Locations</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 🌟 Custom Styles & Animations -->
+<style>
+.hero-banner {
+  background-attachment: fixed;
+}
+.glass-bg {
+  backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.75);
+  border-radius: 1rem;
+}
+.gallery-img {
+  transition: transform 0.3s ease;
+}
+.gallery-img:hover {
+  transform: scale(1.05);
+}
+.card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.card:hover {
+  transform: scale(1.02);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+}
+</style>
+
+<!-- 🚀 Animate on Scroll (Optional) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+<script>
+  const tooltips = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+  tooltips.forEach(el => new bootstrap.Tooltip(el));
+</script>
+
+{% endblock %}

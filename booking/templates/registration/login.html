@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<div class="row justify-content-center mt-5">
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-header bg-primary text-white text-center">
+        <h4>🔐 Login to HotelEase</h4>
+      </div>
+      <div class="card-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+
+          {% if form.errors %}
+            <div class="alert alert-danger">
+              Invalid credentials. Please try again.
+            </div>
+          {% endif %}
+
+          <div class="mb-3">
+            {{ form.username.label_tag }}
+            {{ form.username }}
+          </div>
+
+          <div class="mb-3">
+            {{ form.password.label_tag }}
+            {{ form.password }}
+          </div>
+          <a href="{% provider_login_url 'google' %}" class="btn btn-danger">
+  <i class="fab fa-google"></i> Continue with Google
+</a>
+
+
+          <button type="submit" class="btn btn-primary w-100">Login</button>
+
+          <div class="text-center mt-3">
+            <small>
+              Don't have an account?
+              <a href="{% url 'signup' %}">Sign up here</a>.
+            </small>
+            
+          </div>
+
+          <div class="text-center mt-2">
+            <small>
+              <a href="{% url 'password_reset' %}">Forgot password?</a>
+            </small>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
