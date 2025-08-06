@@ -12,35 +12,48 @@
             {% for booking in bookings %}
                 <div class="relative bg-white/70 backdrop-blur-xl rounded-3xl shadow-xl p-6 hover:shadow-2xl transform hover:-translate-y-1 transition-all duration-500 border border-indigo-200 group">
                     
+                    <!-- Booking ID Badge -->
                     <div class="absolute top-4 right-4 bg-indigo-100 text-indigo-700 text-sm px-3 py-1 rounded-full font-semibold shadow-sm">
                         🆔 #{{ booking.id }}
                     </div>
 
+                    <!-- Booking Info -->
                     <h3 class="text-2xl font-extrabold text-indigo-700 mb-3">
-                        🏨 {{ booking.hotel_name }}
+                        🏨 {{ booking.room.name }}
                     </h3>
 
                     <div class="text-gray-800 space-y-2 text-base font-medium">
                         <p>📅 <span class="text-indigo-600 font-semibold">Check-in:</span> {{ booking.check_in }}</p>
                         <p>📆 <span class="text-indigo-600 font-semibold">Check-out:</span> {{ booking.check_out }}</p>
                         <p>👥 <span class="text-indigo-600 font-semibold">Guests:</span> {{ booking.guests }}</p>
-                        <p>🛏️ <span class="text-indigo-600 font-semibold">Room Type:</span> {{ booking.room_type }}</p>
+                        <p>🛏️ <span class="text-indigo-600 font-semibold">Room Type:</span> {{ booking.room.room_type|title }}</p>
                     </div>
 
                     <div class="mt-6 flex justify-between items-center text-sm">
                         <p class="text-gray-500 italic">
-                            🗓️ Booked on {{ booking.created_at|date:"M d, Y" }}
+                            🗓️ Booked on {{ booking.booked_on|date:"M d, Y" }}
                         </p>
 
+                        <form method="POST" action="{% url 'cancel_booking' booking.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="bg-red-500 hover:bg-red-600 text-white px-4 py-1 rounded-full font-semibold shadow-sm transition-all duration-300">
+                                ❌ Cancel
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- View Details Link -->
+                    <div class="mt-3 text-right">
                         <a href="{% url 'booking_details' booking.id %}" 
-                           class="text-indigo-600 hover:text-indigo-800 font-semibold transition-all hover:underline">
-                            🔎 View Details
+                           class="text-indigo-600 hover:text-indigo-800 font-semibold transition-all hover:underline text-sm">
+                            🔍 View Details
                         </a>
                     </div>
                 </div>
             {% endfor %}
         </div>
     {% else %}
+        <!-- No Bookings Illustration -->
         <div class="text-center mt-24 animate-fade-in-up">
             <img src="{% static 'images/svg_493015.svg' %}" 
                  alt="No bookings" 
@@ -57,6 +70,7 @@
     {% endif %}
 </section>
 
+<!-- Animations -->
 <style>
     .animate-fade-in {
         animation: fadeIn 1s ease-in-out;

@@ -68,19 +68,30 @@
 <div class="container mt-5" id="rooms">
   <h2 class="text-center mb-4">Available Rooms</h2>
   <div class="row">
+    <div class="container mt-5" id="rooms">
+  <h2 class="text-center mb-4">Available Rooms</h2>
+  <div class="row">
     {% for room in rooms %}
       <div class="col-md-4 mb-4">
-        <div class="card border-0 shadow-lg h-100 rounded-4 animate__animated animate__zoomIn">
+        <div class="card border-0 shadow-lg h-100 rounded-4 animate__animated animate__zoomIn {% if not room.is_available %}unavailable{% endif %}">
           {% if room.image %}
             <img src="{{ room.image.url }}" class="card-img-top rounded-top-4" style="height: 230px; object-fit: cover;">
           {% else %}
             <img src="{% static 'images/palace.jpg' %}" class="card-img-top rounded-top-4" style="height: 230px; object-fit: cover;">
           {% endif %}
           <div class="card-body d-flex flex-column">
-            <h5 class="card-title">{{ room.room_type|title }} Room <span class="badge bg-primary float-end">₹{{ room.price }}</span></h5>
+            <h5 class="card-title">
+              {{ room.room_type|title }} Room 
+              <span class="badge bg-primary float-end">₹{{ room.price }}</span>
+            </h5>
             <p class="text-muted small">⭐⭐⭐⭐☆</p>
             <p class="card-text flex-grow-1">{{ room.description|truncatewords:20 }}</p>
-            <a href="{% url 'book_room' room.id %}" class="btn btn-outline-success w-100 mt-auto">Book Now</a>
+
+            {% if room.is_available %}
+              <a href="{% url 'book_room' room.id %}" class="btn btn-outline-success w-100 mt-auto">Book Now</a>
+            {% else %}
+              <button class="btn btn-danger w-100 mt-auto" disabled>Not Available</button>
+            {% endif %}
           </div>
         </div>
       </div>
@@ -89,6 +100,9 @@
         <div class="alert alert-warning text-center">No rooms available for your selected filters.</div>
       </div>
     {% endfor %}
+  </div>
+</div>
+
   </div>
 </div>
 {% comment %} <a href="{% url 'add_room' %}" class="btn btn-success">Add New Room</a> {% endcomment %}
@@ -142,6 +156,15 @@
   transform: scale(1.02);
   box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
 }
+.unavailable {
+  opacity: 0.6;
+  pointer-events: none;
+  background-color: #f8d7da;
+}
+.unavailable .btn {
+  pointer-events: none;
+}
+
 </style>
 
 <!-- 🚀 Animate on Scroll (Optional) -->

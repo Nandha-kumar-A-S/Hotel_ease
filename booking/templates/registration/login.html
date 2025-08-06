@@ -1,55 +1,138 @@
 {% extends "base.html" %}
 {% load static %}
+{% load socialaccount %}
+{% load widget_tweaks %}
+
+
 {% block content %}
-<div class="row justify-content-center mt-5">
-  <div class="col-md-6">
-    <div class="card shadow-sm">
-      <div class="card-header bg-primary text-white text-center">
-        <h4>🔐 Login to HotelEase</h4>
-      </div>
-      <div class="card-body">
-        <form method="post" novalidate>
-          {% csrf_token %}
+<style>
+  body {
+    background: linear-gradient(120deg, #a1c4fd, #c2e9fb);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 
-          {% if form.errors %}
-            <div class="alert alert-danger">
-              Invalid credentials. Please try again.
+  .login-card {
+    backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 15px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    animation: slideUp 0.7s ease-in-out;
+  }
+
+  @keyframes slideUp {
+    from {
+      transform: translateY(40px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  .form-control {
+    border-radius: 10px;
+    border: 1px solid #ccc;
+  }
+
+  .form-control:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.3);
+  }
+
+  .btn-google {
+    background: #db4437;
+    color: #fff;
+    width: 100%;
+    border-radius: 10px;
+    margin-bottom: 15px;
+  }
+
+  .btn-google:hover {
+    background: #c1351d;
+  }
+
+  .card-header h4 {
+    font-weight: bold;
+  }
+
+  .form-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #aaa;
+  }
+
+  .input-group {
+    position: relative;
+  }
+
+  .input-group input {
+    padding-left: 40px;
+  }
+</style>
+
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="card login-card p-4">
+        <div class="card-header bg-transparent text-center">
+          <h4>🔐 Login to <strong>HotelEase</strong></h4>
+        </div>
+        <div class="card-body">
+
+          <form method="post" novalidate>
+            {% csrf_token %}
+
+            {% if form.errors %}
+              <div class="alert alert-danger">
+                ❌ Invalid credentials. Please try again.
+              </div>
+            {% endif %}
+
+            <div class="input-group mb-3">
+              <i class="fas fa-user form-icon"></i>
+              {{ form.username|add_class:"form-control" }}
             </div>
-          {% endif %}
 
-          <div class="mb-3">
-            {{ form.username.label_tag }}
-            {{ form.username }}
-          </div>
+            <div class="input-group mb-3">
+              <i class="fas fa-lock form-icon"></i>
+              {{ form.password|add_class:"form-control" }}
+            </div>
 
-          <div class="mb-3">
-            {{ form.password.label_tag }}
-            {{ form.password }}
-          </div>
-          <a href="{% provider_login_url 'google' %}" class="btn btn-danger">
-  <i class="fab fa-google"></i> Continue with Google
-</a>
+            <a href="{% provider_login_url 'google' %}" class="btn btn-google">
+              <i class="fab fa-google me-2"></i> Continue with Google
+            </a>
 
+            <button type="submit" class="btn btn-primary w-100 rounded-pill mt-2">
+              🔓 Login
+            </button>
 
-          <button type="submit" class="btn btn-primary w-100">Login</button>
+            <div class="text-center mt-3">
+              <small>
+                Don't have an account?
+                <a href="{% url 'signup' %}"><strong>Sign up here</strong></a>.
+              </small>
+            </div>
 
-          <div class="text-center mt-3">
-            <small>
-              Don't have an account?
-              <a href="{% url 'signup' %}">Sign up here</a>.
-            </small>
-            
-          </div>
+            <div class="text-center mt-2">
+              <small>
+                <a href="{% url 'password_reset' %}">Forgot password?</a>
+              </small>
+            </div>
 
-          <div class="text-center mt-2">
-            <small>
-              <a href="{% url 'password_reset' %}">Forgot password?</a>
-            </small>
-          </div>
-
-        </form>
+          </form>
+        </div>
       </div>
     </div>
   </div>
 </div>
+
+<!-- Font Awesome CDN (for icons) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 {% endblock %}

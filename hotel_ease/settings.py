@@ -38,13 +38,14 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-     'django.contrib.sites',         # Required for django-allauth
+    'django.contrib.sites',         # Required for django-allauth
     'allauth',
     'allauth.account',
     'allauth.socialaccount',
     'allauth.socialaccount.providers.google',
     'booking',
     'crispy_forms',  # optional for better forms
+     'widget_tweaks',
 ]
 
 SITE_ID = 1
@@ -155,5 +156,5 @@ AUTHENTICATION_BACKENDS = [
 
 DEFAULT_FROM_EMAIL = 'HotelEase <noreply@hotelease.com>'
 
-LOGIN_REDIRECT_URL = '/your-welcome-page/'
+LOGIN_REDIRECT_URL = '/your-welcome-page'
 LOGOUT_REDIRECT_URL = '/'

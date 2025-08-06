@@ -4,6 +4,8 @@ from django.dispatch import receiver
 from django.db.models.signals import post_save
 from django.core.exceptions import ValidationError
 from django.db.models import Q
+from django.utils import timezone
+
 
 
 class Room(models.Model):
@@ -18,8 +20,17 @@ class Room(models.Model):
     room_type = models.CharField(max_length=10, choices=ROOM_TYPE_CHOICES)
     price = models.DecimalField(max_digits=8, decimal_places=2, default=1000.00)
     description = models.TextField()
-    is_available = models.BooleanField(default=True)
+    # is_available = models.BooleanField(default=True)
     image = models.ImageField(upload_to='room_images/', blank=True, null=True)
+
+    @property
+    def is_available(self):
+        today = timezone.now().date()
+        return not self.booking_set.filter(
+            check_out__gte=today,
+            check_in__lte=today
+        ).exists()
+
 
     def __str__(self):
         return f"Room {self.number} ({self.get_room_type_display()})"
@@ -46,7 +57,7 @@ class Booking(models.Model):
             raise ValidationError("This room is already booked for the selected dates.")
 
 
-        def __str__(self):
+    def __str__(self):
             return f"Booking by {self.user.username} for Room {self.room.number}"
 
 
@@ -66,3 +77,9 @@ def create_or_update_user_profile(sender, instance, created, **kwargs):
         Profile.objects.create(user=instance)
     else:
         instance.profile.save()
+
+@property
+def is_available(self):
+    today = timezone.now().date()
+    return not self.bookings.filter(check_out__gte=today, check_in__lte=today).exists()
+

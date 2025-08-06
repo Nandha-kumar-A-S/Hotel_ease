@@ -10,6 +10,8 @@ from django.contrib import messages
 from django.urls import reverse
 from django.contrib.auth import logout
 from django.contrib.auth import authenticate, login
+from datetime import date
+
 
 from .forms import (
     RoomForm, BookingForm, SearchForm,
@@ -136,8 +138,37 @@ def profile_view(request):
     return render(request, 'booking/profile.html', {'user': request.user})
 
 
-def custom_logout(request):
+def logout_view(request):
     logout(request)
-    request.session.flush()  # Clear session fully
-    return redirect('home.html')
+    return render(request, 'registration/logout.html')  # or redirect to login if preferred
 
+def welcome_page(request):
+    return render(request, 'booking/home.html')  # Make sure welcome.html exists in templates
+
+def available_rooms(request):
+    today = date.today()
+    all_rooms = Room.objects.all()
+    available_rooms = []
+
+    for room in all_rooms:
+        # Check if this room has any active booking
+        is_booked = Booking.objects.filter(
+            room=room,
+            check_out__gte=today,
+            check_in__lte=today
+        ).exists()
+
+        room.is_available = not is_booked
+        available_rooms.append(room)
+
+    return render(request, 'available_rooms.html', {'rooms': available_rooms})
+
+@login_required
+def cancel_booking(request, booking_id):
+    booking = get_object_or_404(Booking, id=booking_id, user=request.user)
+    room = booking.room
+    room.is_available = True
+    room.save()
+    booking.delete()
+    messages.success(request, "Your booking has been cancelled.")
+    return redirect('home')  # or wherever you want to redirect after cancellation

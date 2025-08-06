@@ -7,4 +7,4 @@ admin.site.register(Booking)
 @admin.register(Room)
 class RoomAdmin(admin.ModelAdmin):
     list_display = ['number', 'room_type', 'price', 'is_available']
-    list_filter = ['room_type', 'is_available']
+    list_filter = ['room_type']

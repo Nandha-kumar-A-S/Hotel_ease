@@ -13,14 +13,29 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
+  <!-- FontAwesome (for icons) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
   {% load static %}
 
   <!-- Custom CSS -->
   <style>
+    :root {
+      --bg-color: #f3f4f6;
+      --text-color: #111;
+    }
+    body.dark-mode {
+      --bg-color: #1e1e2f;
+      --text-color: #f1f1f1;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+    }
+
     body {
-      background: linear-gradient(145deg, #f3f4f6, #e0e7ff);
+      background: linear-gradient(145deg, var(--bg-color), #e0e7ff);
       min-height: 100vh;
       font-family: 'Segoe UI', sans-serif;
+      transition: background 0.3s ease;
     }
 
     .navbar {
@@ -48,7 +63,11 @@
       color: white;
       padding: 1rem;
       text-align: center;
-      margin-top: auto;
+    }
+
+    .footer a {
+      color: white;
+      margin: 0 0.5rem;
     }
 
     .btn-primary, .btn-success, .btn-warning {
@@ -88,31 +107,8 @@
     }
   </style>
 
-  <!-- Scripts -->
-  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      flatpickr("input[name='check_in']", {
-        minDate: "today",
-        dateFormat: "Y-m-d"
-      });
-      flatpickr("input[name='check_out']", {
-        minDate: "today",
-        dateFormat: "Y-m-d"
-      });
-
-      const scrollBtn = document.getElementById("scrollTopBtn");
-      window.addEventListener("scroll", () => {
-        scrollBtn.style.display = window.scrollY > 200 ? "flex" : "none";
-      });
-
-      scrollBtn.addEventListener("click", () => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-    });
-  </script>
 </head>
-<body class="d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100" id="mainBody">
 
 <!-- 🌐 Navigation -->
 <nav class="navbar navbar-expand-lg navbar-dark shadow-sm fixed-top">
@@ -121,17 +117,34 @@
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
       <span class="navbar-toggler-icon"></span>
     </button>
+
     <div class="collapse navbar-collapse justify-content-end" id="mainNav">
-      <ul class="navbar-nav">
+      <ul class="navbar-nav align-items-center">
         {% if user.is_authenticated %}
           <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Home</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'profile' %}">Profile</a></li>
           <li class="nav-item"><a class="nav-link" href="{% url 'my_bookings' %}">My Bookings</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Logout</a></li>
+
+          <!-- Avatar dropdown -->
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown">
+              <img src="{% static 'images/default_profile.jpg' %}" class="rounded-circle me-2" width="32" height="32" alt="Avatar">
+              {{ user.username }}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="fa fa-user me-2"></i>Profile</a></li>
+              <li><a class="dropdown-item" href="{% url 'logout' %}"><i class="fa fa-sign-out-alt me-2"></i>Logout</a></li>
+            </ul>
+          </li>
         {% else %}
           <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Login</a></li>
           <li class="nav-item"><a class="nav-link" href="{% url 'signup' %}">Sign Up</a></li>
         {% endif %}
+        <!-- Toggle Dark Mode -->
+        <li class="nav-item ms-3">
+          <button class="btn btn-outline-light btn-sm" onclick="toggleDarkMode()">
+            <i class="fa fa-moon"></i>
+          </button>
+        </li>
       </ul>
     </div>
   </div>
@@ -139,6 +152,19 @@
 
 <!-- 📦 Main Content -->
 <main class="container mt-5 pt-5 flex-grow-1">
+  {% if messages %}
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+      {% for message in messages %}
+        <div class="toast align-items-center text-white bg-{{ message.tags }} border-0 show mb-2" role="alert">
+          <div class="d-flex">
+            <div class="toast-body">{{ message }}</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
   {% block content %}{% endblock %}
 </main>
 
@@ -149,10 +175,38 @@
 
 <!-- 📢 Footer -->
 <footer class="footer mt-auto">
-  &copy; {{ now|date:"Y" }} HotelEase. All rights reserved.
+  &copy; {{ now|date:"Y" }} HotelEase. All rights reserved. <br>
+  <a href="#"><i class="fab fa-facebook-f"></i></a>
+  <a href="#"><i class="fab fa-twitter"></i></a>
+  <a href="#"><i class="fab fa-instagram"></i></a>
 </footer>
 
 <!-- Scripts -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    flatpickr("input[name='check_in']", {
+      minDate: "today",
+      dateFormat: "Y-m-d"
+    });
+    flatpickr("input[name='check_out']", {
+      minDate: "today",
+      dateFormat: "Y-m-d"
+    });
+
+    const scrollBtn = document.getElementById("scrollTopBtn");
+    window.addEventListener("scroll", () => {
+      scrollBtn.style.display = window.scrollY > 200 ? "flex" : "none";
+    });
+    scrollBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+
+  function toggleDarkMode() {
+    document.body.classList.toggle("dark-mode");
+  }
+</script>
 </body>
 </html>

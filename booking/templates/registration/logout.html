@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load static %}
+{% load socialaccount %}
+
+{% block content %}
+  <h2>Login</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary">Login</button>
+  </form>
+
+  <hr>
+
+  <a href="{% provider_login_url 'google' %}" class="btn btn-danger">Continue with Google</a>
+{% endblock %}

@@ -1,25 +1,61 @@
 {% extends 'base.html' %}
-{% block content %}
-<h2 class="mb-3">My Profile</h2>
-<div class="card p-4 shadow-sm">
-    <p><strong>Username:</strong> {{ user.username }}</p>
-    <p><strong>Email:</strong> {{ user.email }}</p>
-    <p><strong>Name:</strong> {{ user.first_name }} {{ user.last_name }}</p>
-    <a href="{% url 'edit_profile' %}" class="btn btn-warning">Edit Profile</a>
-    <a href="{% url 'password_change' %}" class="btn btn-secondary ms-2">Change Password</a>
-</div>
+{% load static %}
 
-<hr class="my-4">
-<h4>Past Bookings</h4>
-<div class="list-group">
-    {% for booking in bookings %}
-        <div class="list-group-item">
-            Room <strong>{{ booking.room.number }}</strong> 
-            ({{ booking.room.room_type|title }}) from 
-            {{ booking.check_in }} to {{ booking.check_out }}
+{% block content %}
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card shadow-lg p-4 border-0">
+        <div class="text-center mb-4">
+          {% if user.userprofile.profile_pic %}
+            <img src="{{ user.userprofile.profile_pic }}" class="rounded-circle shadow" width="150" height="150" alt="Profile Picture">
+          {% else %}
+            <img src="{% static 'images/default_profile.jpg' %}" class="rounded-circle shadow" width="150" height="150" alt="Default Picture">
+          {% endif %}
         </div>
-    {% empty %}
-        <p>No bookings yet.</p>
-    {% endfor %}
+
+        <h3 class="text-center mb-3">Welcome, {{ user.first_name|default:user.username }}!</h3>
+
+        <div class="row mb-3">
+          <div class="col-6"><strong>Username:</strong></div>
+          <div class="col-6 text-end">{{ user.username }}</div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-6"><strong>Email:</strong></div>
+          <div class="col-6 text-end">{{ user.email }}</div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-6"><strong>Name:</strong></div>
+          <div class="col-6 text-end">{{ user.first_name }} {{ user.last_name }}</div>
+        </div>
+
+        <div class="text-center mt-4">
+          <a href="{% url 'edit_profile' %}" class="btn btn-warning px-4 me-2">Edit Profile</a>
+          <a href="{% url 'password_change' %}" class="btn btn-outline-secondary px-4">Change Password</a>
+        </div>
+      </div>
+
+      <hr class="my-5">
+
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white fw-semibold">
+          Past Bookings
+        </div>
+        <ul class="list-group list-group-flush">
+          {% for booking in bookings %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                Room <strong>{{ booking.room.number }}</strong>
+                ({{ booking.room.room_type|title }})<br>
+                <small class="text-muted">From {{ booking.check_in }} to {{ booking.check_out }}</small>
+              </div>
+            </li>
+          {% empty %}
+            <li class="list-group-item text-muted">You haven't made any bookings yet.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock %}
